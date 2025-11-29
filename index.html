@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio | Štěpán Galousek</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- NASTAVENÍ BAREV A VZHLEDU --- */
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #222222;
+            --accent-color: #800020; /* Vínová */
+            --header-bg: #111111;
+            --header-text: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        strong { font-weight: 700; color: white; }
+
+        /* --- 1. SEKCE: VIZITKA --- */
+        header {
+            background-color: var(--header-bg);
+            color: var(--header-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4rem 2rem;
+            position: relative;
+        }
+
+        header h1 { font-size: 3.5rem; margin-bottom: 0.5rem; letter-spacing: 2px; }
+        header .subtitle { font-size: 1.2rem; text-transform: uppercase; letter-spacing: 3px; color: #aaaaaa; margin-bottom: 3rem; border-bottom: 1px solid var(--accent-color); padding-bottom: 10px; display: inline-block; }
+        
+        header .bio-container {
+            max-width: 700px; 
+            text-align: justify;
+            text-align-last: left;
+            color: #cccccc;
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        header .bio-section { 
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+        header .bio-section strong { 
+            color: var(--accent-color); 
+            display: block; 
+            margin-bottom: 5px; 
+            font-size: 1.1rem;
+            text-align: left;
+        }
+
+        .line-start { position: absolute; bottom: 0; left: 50%; width: 4px; height: 50px; background-color: var(--accent-color); transform: translateX(-50%); }
+
+        /* --- 2. SEKCE: ČASOVÁ OSA --- */
+        .timeline-container {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background-color: var(--accent-color);
+            top: 0; bottom: 0; left: 50%;
+            margin-left: -2px;
+            z-index: -1;
+        }
+
+        .semester-label {
+            text-align: center;
+            background-color: var(--bg-color);
+            color: var(--accent-color);
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            font-size: 1.5rem;
+            padding: 10px 20px;
+            border: 2px solid var(--accent-color);
+            display: inline-block;
+            margin: 40px 0;
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .card-wrapper {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            cursor: pointer;
+        }
+
+        .left { left: 0; text-align: right; }
+        .right { left: 50; text-align: left; margin-left: 50%; }
+
+        .content {
+            padding: 20px;
+            background-color: white;
+            border-left: 5px solid var(--accent-color);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, background-color 0.3s;
+        }
+
+        .left .content { border-left: none; border-right: 5px solid var(--accent-color); }
+        
+        .card-wrapper:hover .content { transform: translateY(-5px); background-color: #fcfcfc; }
+
+        .content h3 { margin-top: 0; font-size: 1.4rem; margin-bottom: 10px; color: black; }
+        
+        .read-more { font-size: 0.8rem; color: #888; margin-top: 15px; text-transform: uppercase; font-weight: bold; }
+        .card-wrapper:hover .read-more { color: var(--accent-color); }
+        
+        .full-text { display: none; }
+
+        .card-wrapper::after {
+            content: '';
+            position: absolute; width: 20px; height: 20px;
+            right: -10px; background-color: var(--bg-color);
+            border: 4px solid var(--accent-color);
+            top: 25px; border-radius: 50%; z-index: 1;
+        }
+        .right::after { left: -10px; right: auto; }
+
+        /* --- SCROLL ANIMACE --- */
+        .card-wrapper {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .card-wrapper.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .semester-label {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .semester-label.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* --- 3. MODÁLNÍ OKNO --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-box {
+            background-color: white;
+            padding: 40px;
+            width: 100%;
+            max-width: 700px;
+            position: relative;
+            border-top: 6px solid var(--accent-color);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            max-height: 85vh;
+            overflow-y: auto;
+            border-radius: 2px;
+            text-align: left;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 2.5rem;
+            cursor: pointer;
+            color: #aaa;
+            line-height: 20px;
+        }
+        .close-btn:hover { color: var(--accent-color); }
+
+        .modal-title { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 20px; color: #111; border-bottom: 1px solid #eee; padding-bottom: 10px;}
+        .modal-body { font-size: 1.1rem; line-height: 1.8; color: #333; }
+        .modal-body p { margin-bottom: 15px; }
+
+        footer { background-color: var(--header-bg); color: #777; text-align: center; padding: 40px 20px; margin-top: 50px; }
+        footer a { color: white; }
+
+        @media screen and (max-width: 600px) {
+            .timeline-container::after { left: 31px; }
+            .card-wrapper { width: 100%; padding-left: 70px; padding-right: 25px; margin-left: 0; }
+            .left { text-align: left; }
+            .left .content { border-right: none; border-left: 5px solid var(--accent-color); }
+            .card-wrapper::after { left: 21px; right: auto; }
+            .right { margin-left: 0; }
+            header h1 { font-size: 2.5rem; }
+            header .bio-container { text-align: justify; }
+            .modal-box { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Štěpán Galousek</h1>
+        <p class="subtitle">Student Informačních studií a knihovnictví</p>
+        
+        <div class="bio-container">
+            <div class="bio-section">
+                <strong>Kdo jsem?</strong>
+                Ahoj, jmenuji se Štěpán a jsem studentem prvního ročníku navazujícího studia na KISKu. Jsem člověk, kterého baví spousta věcí. Rád objevuji a zkouším nové koníčky, i když u všeho nevydržím věčně a mé zájmy se časem mění. Poslední dobou jsem se ponořil do financí – čtu o tom knihy, sleduji trhy i vývoj společností a učím se investovat. Mimo to provozuji s bráchou vinárnu, což mi dává dost zabrat, ale je to fajn zkušenost. Dříve jsem při cestování hodně fotil, dnes už na to nemám tolik času, ale občas si něco cvaknu – bavila mě hlavně následná úprava fotek. A když chci úplně vypnout, rád si zahraju počítačovou hru.
+            </div>
+
+            <div class="bio-section">
+                <strong>Moje motivace</strong>
+                Pro tento obor jsem se rozhodl, protože mě baví objevovat nové věci a neustrnout na místě. Dnešní doba je rychlá, někdy až divoká, a KISK vnímám jako místo, kde si můžu v tomhle chaosu rozšířit obzory. Zajímají mě nové technologie a to, co se reálně používá v praxi. Nejde mi ale jen o nástroje samotné – s nástupem AI se mění i pravidla informační gramotnosti a já chci pochopit, jak se v tom orientovat. Chci být u toho a zkoušet věci teď, když se ta pravidla teprve tvoří.
+            </div>
+
+            <div class="bio-section">
+                <strong>Očekávání a Cíl</strong>
+                Od studia čekám hlavně to, že nezůstaneme jen u teorie. Chci si nové technologie a nástroje rovnou osahat a zkoušet na reálných věcech. Taky doufám, že potkám lidi, kteří to berou podobně a budeme se moct vzájemně inspirovat. Zkrátka, aby mě škola naučila orientovat se v tom množství informací, co na nás každý den padá. Mým cílem je samozřejmě studium dokončit, ale důležitější je pro mě něco jiného – chci odcházet s pocitem, že rozumím nástrojům, které hýbou světem, a umím je reálně využít. Ať už v podnikání, při investování nebo prostě v životě. Nechci se jen naučit "jak to funguje", ale hlavně "jak to použít".
+            </div>
+        </div>
+        
+        <div class="line-start"></div>
+    </header>
+
+    <main class="timeline-container">
+
+        <div class="semester-label">1. SEMESTR</div>
+
+        <div class="card-wrapper left" onclick="openModal(this)">
+            <div class="content">
+                <h3>Informační vědy</h3>
+                <p>Teoretický základ oboru, práce s daty a definice informace...</p>
+                <div class="read-more">Číst recenzi &rarr;</div>
+                
+                <div class="full-text">
+                    <p>Předmět, který definuje náš obor. Ze začátku to bylo hodně o definicích (co je to data, informace, znalost), ale postupně jsme se dostali k zajímavějším tématům.</p>
+                    <p>Pro mě bylo nejzajímavější srovnání klasických informačních modelů s tím, jak dnes fungují moderní vyhledávače a AI.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-wrapper right" onclick="openModal(this)">
+            <div class="content">
+                <h3>Literatura, knihovní procesy a trh</h3>
+                <p>Cesta knihy od vydavatele až na regál v knihovně...</p>
+                <div class="read-more">Číst recenzi &rarr;</div>
+
+                <div class="full-text">
+                    <p>Zajímavý vhled do "zákulisí". Jako běžný čtenář člověk netuší, co všechno se musí stát, než se kniha objeví v knihovně.</p>
+                    <p>Řešili jsme akvizici, vztahy s vydavateli a knižní trh v ČR. Je to hodně o logistice a přehledu.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="semester-label">2. SEMESTR</div>
+
+        <div class="card-wrapper left" onclick="openModal(this)">
+            <div class="content">
+                <h3>Design informačních služeb</h3>
+                <p>UX, rozhraní a interakce člověka s počítačem...</p>
+                <div class="read-more">Číst recenzi &rarr;</div>
+
+                <div class="full-text">
+                    <p>Tohle mě bavilo nejvíc. Je to čisté UX (User Experience). Jak navrhnout web nebo službu tak, aby ji lidé chápali?</p>
+                    <p>Učili jsme se prototypovat, dělat uživatelské testování a chápat psychologii uživatele. Tyto dovednosti se dají skvěle využít i mimo knihovnictví, třeba při vývoji aplikací.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-wrapper right" onclick="openModal(this)">
+            <div class="content">
+                <h3>Vzdělávací technologie</h3>
+                <p>E-learning, LMS systémy a AI ve vzdělávání...</p>
+                <div class="read-more">Číst recenzi &rarr;</div>
+
+                <div class="full-text">
+                    <p>Velmi praktický předmět. Zkoušeli jsme různé digitální nástroje pro výuku a sdílení znalostí.</p>
+                    <p>Hodně jsme diskutovali i o roli umělé inteligence ve vzdělávání – jestli je to hrozba, nebo nástroj. Přesně ten typ předmětu, který rozšiřuje obzory.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-wrapper left" onclick="openModal(this)">
+            <div class="content">
+                <h3>Around the world with academic libraries</h3>
+                <p>Pohled na fungování akademických knihoven v zahraničí...</p>
+                <div class="read-more">Číst recenzi &rarr;</div>
+
+                <div class="full-text">
+                    <p>Předmět vyučovaný v angličtině, což bylo super na procvičení jazyka.</p>
+                    <p>Srovnávali jsme, jak fungují univerzitní knihovny u nás a ve světě. Je zajímavé vidět různé přístupy k otevřené vědě (Open Science) a podpoře studentů.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="myModal" class="modal-overlay" onclick="closeModalOutside(event)">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle" class="modal-title"></h2>
+            <div id="modalBody" class="modal-body"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Kontakt: galousek.s@gmail.com</p>
+    </footer>
+
+    <script>
+        function openModal(element) {
+            var title = element.querySelector('h3').innerHTML;
+            var fullText = element.querySelector('.full-text').innerHTML;
+
+            document.getElementById('modalTitle').innerHTML = title;
+            document.getElementById('modalBody').innerHTML = fullText;
+
+            document.getElementById('myModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('myModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function closeModalOutside(event) {
+            if (event.target.id === 'myModal') closeModal();
+        }
+
+        // --- SCROLL ANIMACE ---
+        function checkScroll() {
+            const elements = document.querySelectorAll('.card-wrapper, .semester-label');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementBottom = element.getBoundingClientRect().bottom;
+                const windowHeight = window.innerHeight;
+                
+                // Element je viditelný, když je v dolní části obrazovky
+                if (elementTop < windowHeight * 0.85 && elementBottom > 0) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+
+        // Spustit při načtení stránky
+        window.addEventListener('load', checkScroll);
+        
+        // Spustit při scrollování
+        window.addEventListener('scroll', checkScroll);
+    </script>
+
+</body>
+</html>
